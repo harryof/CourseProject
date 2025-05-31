@@ -1,5 +1,3 @@
-import { ProductType } from "../types/product";
-
 export interface Product {
   id: string;
   name: string;
@@ -10,6 +8,12 @@ export interface Product {
   inStock: boolean;
   categoryId: string;
   subCategoryId: string;
+  isHit?: boolean;
+  isNew?: boolean;
+  isRecommended?: boolean;
+  oldPrice?: number | null;
+  article?: string;
+  rating?: number;
 }
 
 export const products: Product[] = [
@@ -25,6 +29,9 @@ export const products: Product[] = [
     inStock: true,
     categoryId: "spare-parts",
     subCategoryId: "engine-parts",
+    isHit: true,
+    isNew: false,
+    isRecommended: true,
   },
   {
     id: "valve-kit-mercedes-m271",
@@ -38,6 +45,9 @@ export const products: Product[] = [
     inStock: true,
     categoryId: "spare-parts",
     subCategoryId: "engine-parts",
+    isHit: false,
+    isNew: true,
+    isRecommended: true,
   },
   {
     id: "timing-chain-audi-2.0t",
@@ -51,6 +61,9 @@ export const products: Product[] = [
     inStock: true,
     categoryId: "spare-parts",
     subCategoryId: "engine-parts",
+    isHit: true,
+    isNew: false,
+    isRecommended: false,
   },
 
   // Запчасти - Коробка передач
@@ -560,6 +573,9 @@ export const products: Product[] = [
     inStock: true,
     categoryId: "oil",
     subCategoryId: "engine-oil",
+    isHit: true,
+    isNew: true,
+    isRecommended: true,
   },
   {
     id: "oil-mercedes-0w40",
@@ -572,6 +588,9 @@ export const products: Product[] = [
     inStock: true,
     categoryId: "oil",
     subCategoryId: "engine-oil",
+    isHit: false,
+    isNew: true,
+    isRecommended: true,
   },
   {
     id: "oil-audi-5w40",
@@ -584,5 +603,8 @@ export const products: Product[] = [
     inStock: true,
     categoryId: "oil",
     subCategoryId: "engine-oil",
+    isHit: true,
+    isNew: false,
+    isRecommended: true,
   },
 ];

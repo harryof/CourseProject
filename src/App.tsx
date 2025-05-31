@@ -8,12 +8,17 @@ import CartPage from "./pages/CartPage";
 import AuthPage from "./pages/AuthPage";
 import AboutPage from "./pages/AboutPage";
 import ContactsPage from "./pages/ContactsPage";
+import ContactUsPage from "./pages/ContactUsPage";
 import NewsPage from "./pages/NewsPage";
 import NewsDetailPage from "./pages/NewsDetailPage";
 import HowToBuyPage from "./pages/HowToBuyPage";
 import AutoServicePage from "./pages/AutoServicePage";
 import OriginalCatalogsPage from "./pages/OriginalCatalogsPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import FavoritesPage from "./pages/FavoritesPage";
+import ProfilePage from "./pages/ProfilePage";
+import OrdersPage from "./pages/OrdersPage";
+import SearchPage from "./pages/SearchPage";
 
 function App() {
   return (
@@ -32,11 +37,16 @@ function App() {
           <Route path="auth" element={<AuthPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="contacts" element={<ContactsPage />} />
+          <Route path="contact-us" element={<ContactUsPage />} />
           <Route path="news" element={<NewsPage />} />
           <Route path="news/:id" element={<NewsDetailPage />} />
           <Route path="how-to-buy" element={<HowToBuyPage />} />
           <Route path="autoservice" element={<AutoServicePage />} />
           <Route path="original-catalogs" element={<OriginalCatalogsPage />} />
+          <Route path="favorites" element={<FavoritesPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="search" element={<SearchPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

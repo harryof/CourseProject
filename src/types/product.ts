@@ -7,6 +7,8 @@ export interface ProductType {
   images?: string[];
   description?: string;
   category?: string;
+  categoryId?: string;
+  subCategoryId?: string;
   brand?: string;
   article?: string;
   inStock?: boolean;

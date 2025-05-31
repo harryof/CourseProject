@@ -1,27 +1,47 @@
 import React from "react";
 import { Link } from "react-router-dom";
-
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  image: string;
-  brand: string;
-  inStock: boolean;
-}
+import { ShoppingCart, Heart } from "lucide-react";
+import { Product } from "../../data/products";
+import { useCartStore } from "../../store/cartStore";
+import { useFavoritesStore } from "../../store/favoritesStore";
 
 interface ProductGridProps {
   products: Product[];
 }
 
 const ProductGrid: React.FC<ProductGridProps> = ({ products }) => {
+  const { addItem } = useCartStore();
+  const { addToFavorites, removeFromFavorites, isFavorite } =
+    useFavoritesStore();
+
+  const handleAddToCart = (product: Product) => {
+    addItem(
+      {
+        id: product.id,
+        title: product.name,
+        price: product.price,
+        image: product.image,
+        article: product.id,
+        quantity: 1,
+      },
+      1
+    );
+  };
+
+  const handleToggleFavorite = (product: Product) => {
+    if (isFavorite(String(product.id))) {
+      removeFromFavorites(String(product.id));
+    } else {
+      addToFavorites(product);
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       {products.map((product) => (
         <div
           key={product.id}
-          className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300"
+          className="bg-white rounded-lg shadow-md overflow-hidden"
         >
           <Link to={`/product/${product.id}`}>
             <img
@@ -31,32 +51,45 @@ const ProductGrid: React.FC<ProductGridProps> = ({ products }) => {
             />
           </Link>
           <div className="p-4">
-            <div className="flex justify-between items-start mb-2">
-              <Link
-                to={`/product/${product.id}`}
-                className="text-lg font-semibold text-gray-900 hover:text-blue-600"
-              >
+            <Link to={`/product/${product.id}`} className="block">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
                 {product.name}
-              </Link>
-              <span className="text-sm text-gray-500">{product.brand}</span>
-            </div>
-            <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-              {product.description}
-            </p>
-            <div className="flex justify-between items-center">
-              <span className="text-xl font-bold text-gray-900">
-                {product.price.toLocaleString("ru-RU")} ₽
+              </h3>
+            </Link>
+            <p className="text-sm text-gray-500 mb-4">{product.description}</p>
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-bold text-gray-900">
+                {product.price} ₽
               </span>
-              <button
-                className={`px-4 py-2 rounded-md ${
-                  product.inStock
-                    ? "bg-blue-600 text-white hover:bg-blue-700"
-                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                }`}
-                disabled={!product.inStock}
-              >
-                {product.inStock ? "В корзину" : "Нет в наличии"}
-              </button>
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => handleToggleFavorite(product)}
+                  className={`p-2 ${
+                    isFavorite(String(product.id))
+                      ? "text-red-600 hover:text-red-700"
+                      : "text-gray-600 hover:text-red-600"
+                  }`}
+                  title={
+                    isFavorite(String(product.id))
+                      ? "Удалить из избранного"
+                      : "Добавить в избранное"
+                  }
+                >
+                  <Heart
+                    size={20}
+                    className={
+                      isFavorite(String(product.id)) ? "fill-current" : ""
+                    }
+                  />
+                </button>
+                <button
+                  onClick={() => handleAddToCart(product)}
+                  className="p-2 text-gray-600 hover:text-primary-600"
+                  title="Добавить в корзину"
+                >
+                  <ShoppingCart size={20} />
+                </button>
+              </div>
             </div>
           </div>
         </div>

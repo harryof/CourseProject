@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Phone,
   Heart,
@@ -9,24 +9,68 @@ import {
   Menu,
   ChevronDown,
   MapPin,
+  LogOut,
 } from "lucide-react";
 import logo from "../../assets/logo.svg";
 import { useCartStore } from "../../store/cartStore";
+import { useFavoritesStore } from "../../store/favoritesStore";
+import { getCurrentUser, logoutUser } from "../../data/users";
 
 interface HeaderProps {
   toggleSideMenu: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({ toggleSideMenu }) => {
+  const navigate = useNavigate();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("Казань");
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
-  const { items } = useCartStore();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(getCurrentUser());
+  const { items, clearCart } = useCartStore();
+  const { items: favoriteItems, clearFavorites } = useFavoritesStore();
+
+  useEffect(() => {
+    // Обновляем информацию о пользователе при изменении localStorage
+    const handleStorageChange = () => {
+      setCurrentUser(getCurrentUser());
+    };
+
+    // Слушаем изменения в localStorage
+    window.addEventListener("storage", handleStorageChange);
+
+    // Создаем кастомное событие для обновления при входе/выходе
+    const handleAuthChange = () => {
+      setCurrentUser(getCurrentUser());
+    };
+    window.addEventListener("authChange", handleAuthChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("authChange", handleAuthChange);
+    };
+  }, []);
 
   const cartItemsCount = items.reduce(
     (total, item) => total + item.quantity,
     0
   );
+
+  const handleLogout = () => {
+    // Очищаем корзину и избранное
+    clearCart();
+    clearFavorites();
+
+    // Выходим из аккаунта
+    logoutUser();
+    setCurrentUser(null);
+    setUserMenuOpen(false);
+
+    // Вызываем кастомное событие для обновления состояния
+    window.dispatchEvent(new Event("authChange"));
+    navigate("/");
+  };
 
   const cities = [
     "Москва",
@@ -37,12 +81,25 @@ const Header: React.FC<HeaderProps> = ({ toggleSideMenu }) => {
     "Казань",
   ];
 
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery("");
+      setIsSearchOpen(false);
+    }
+  };
+
   const toggleSearch = () => {
     setIsSearchOpen(!isSearchOpen);
   };
 
   const toggleCityMenu = () => {
     setCityMenuOpen(!cityMenuOpen);
+  };
+
+  const toggleUserMenu = () => {
+    setUserMenuOpen(!userMenuOpen);
   };
 
   const selectCity = (city: string) => {
@@ -94,17 +151,21 @@ const Header: React.FC<HeaderProps> = ({ toggleSideMenu }) => {
           </div>
 
           <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
-            <div className="relative w-full">
+            <form onSubmit={handleSearch} className="relative w-full">
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по сайту"
                 className="w-full py-1 px-3 pr-10 rounded-md bg-gray-800 border border-gray-700 focus:outline-none focus:ring-1 focus:ring-primary-500"
               />
-              <Search
-                size={18}
+              <button
+                type="submit"
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"
-              />
-            </div>
+              >
+                <Search size={18} />
+              </button>
+            </form>
           </div>
 
           <div className="flex items-center space-x-4">
@@ -113,18 +174,71 @@ const Header: React.FC<HeaderProps> = ({ toggleSideMenu }) => {
               <span className="text-sm">8 (800) 775-16-72</span>
             </a>
 
-            <Link
-              to="/auth"
-              className="hidden sm:flex items-center text-sm text-gray-300 hover:text-white"
-            >
-              <User size={16} className="mr-1" />
-              <span>Войти</span>
-            </Link>
+            {currentUser ? (
+              <div className="relative hidden sm:block">
+                <button
+                  onClick={toggleUserMenu}
+                  className="flex items-center text-sm text-gray-300 hover:text-white"
+                >
+                  <User size={16} className="mr-1" />
+                  <span>{currentUser.name}</span>
+                  <ChevronDown size={16} className="ml-1" />
+                </button>
+
+                {userMenuOpen && (
+                  <div className="absolute top-full right-0 mt-1 bg-white text-black rounded shadow-lg z-50 min-w-[200px]">
+                    <div className="py-2 px-4 border-b border-gray-200">
+                      <p className="font-medium">{currentUser.name}</p>
+                      <p className="text-sm text-gray-600">
+                        {currentUser.email}
+                      </p>
+                    </div>
+                    <ul className="py-1">
+                      <li>
+                        <Link
+                          to="/profile"
+                          className="block px-4 py-2 text-sm hover:bg-gray-100"
+                          onClick={() => setUserMenuOpen(false)}
+                        >
+                          Личный кабинет
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          to="/orders"
+                          className="block px-4 py-2 text-sm hover:bg-gray-100"
+                          onClick={() => setUserMenuOpen(false)}
+                        >
+                          Мои заказы
+                        </Link>
+                      </li>
+                      <li>
+                        <button
+                          onClick={handleLogout}
+                          className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                        >
+                          <LogOut size={16} className="mr-2" />
+                          Выйти
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                to="/auth"
+                className="hidden sm:flex items-center text-sm text-gray-300 hover:text-white"
+              >
+                <User size={16} className="mr-1" />
+                <span>Войти</span>
+              </Link>
+            )}
 
             <Link to="/favorites" className="relative p-1">
               <Heart size={20} />
               <span className="absolute -top-1 -right-1 bg-primary-600 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                0
+                {favoriteItems.length}
               </span>
             </Link>
 
@@ -144,11 +258,15 @@ const Header: React.FC<HeaderProps> = ({ toggleSideMenu }) => {
         {/* Mobile search */}
         {isSearchOpen && (
           <div className="pb-2 md:hidden">
-            <input
-              type="text"
-              placeholder="Поиск по сайту"
-              className="w-full py-1 px-3 rounded-md bg-gray-800 border border-gray-700 focus:outline-none focus:ring-1 focus:ring-primary-500"
-            />
+            <form onSubmit={handleSearch}>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Поиск по сайту"
+                className="w-full py-1 px-3 rounded-md bg-gray-800 border border-gray-700 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              />
+            </form>
           </div>
         )}
 
