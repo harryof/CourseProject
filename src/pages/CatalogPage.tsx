@@ -1,215 +1,300 @@
-import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { Filter, Grid, List, SlidersHorizontal, X, CheckSquare } from 'lucide-react';
-import { ProductType } from '../types/product';
-
-
-import { products } from '../data/products';
+import React, { useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import {
+  Filter,
+  Grid,
+  List,
+  SlidersHorizontal,
+  X,
+  CheckSquare,
+} from "lucide-react";
+import { ProductType } from "../types/product";
+import { categories } from "../data/categories";
+import { products } from "../data/products";
+import ProductGrid from "../components/catalog/ProductGrid";
 
 const CatalogPage: React.FC = () => {
-  const { categoryId } = useParams<{ categoryId: string }>();
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const { categoryId, subCategoryId } = useParams<{
+    categoryId: string;
+    subCategoryId: string;
+  }>();
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState<{min: number; max: number}>({min: 0, max: 50000});
-  const [sortBy, setSortBy] = useState<string>('popularity');
-  
-  // Filter products by category
-  const filteredProducts = categoryId
-    ? products.filter((product) => product.category === categoryId)
-    : products;
-    
-  // Filter by brands and price
-  const filteredByBrandAndPrice = filteredProducts.filter((product) => {
-    const passesPrice = product.price >= priceRange.min && product.price <= priceRange.max;
-    const passesBrand = selectedBrands.length === 0 || selectedBrands.includes(product.brand || '');
-    return passesPrice && passesBrand;
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number }>({
+    min: 0,
+    max: 1000000,
   });
-  
-  // Sort products
-  const sortedProducts = [...filteredByBrandAndPrice].sort((a, b) => {
-    if (sortBy === 'price-asc') return a.price - b.price;
-    if (sortBy === 'price-desc') return b.price - a.price;
-    if (sortBy === 'newest') return (b.id || 0) - (a.id || 0);
-    // Popularity is default
-    return (b.rating || 0) - (a.rating || 0);
+  const [sortBy, setSortBy] = useState<string>("popularity");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const currentCategory = categoryId
+    ? categories.find((cat) => cat.id === categoryId)
+    : null;
+
+  const currentSubCategory = subCategoryId
+    ? currentCategory?.subCategories.find(
+        (subCat) => subCat.id === subCategoryId
+      )
+    : null;
+
+  const filteredCategories = categories.filter((category) =>
+    category.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredSubCategories = currentCategory?.subCategories.filter(
+    (subCat) =>
+      subCat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      subCat.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory = !categoryId || product.categoryId === categoryId;
+    const matchesSubCategory =
+      !subCategoryId || product.subCategoryId === subCategoryId;
+    const matchesSearch =
+      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      product.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesPrice =
+      product.price >= priceRange.min && product.price <= priceRange.max;
+    const matchesBrand =
+      selectedBrands.length === 0 || selectedBrands.includes(product.brand);
+
+    return (
+      matchesCategory &&
+      matchesSubCategory &&
+      matchesSearch &&
+      matchesPrice &&
+      matchesBrand
+    );
   });
-  
-  // Get unique brands for filter
-  const uniqueBrands = Array.from(new Set(filteredProducts.map(p => p.brand || ''))).filter(Boolean);
-  
+
+  const uniqueBrands = Array.from(
+    new Set(
+      products
+        .filter(
+          (product) =>
+            (!categoryId || product.categoryId === categoryId) &&
+            (!subCategoryId || product.subCategoryId === subCategoryId)
+        )
+        .map((product) => product.brand)
+    )
+  );
+
   const handleBrandChange = (brand: string) => {
     if (selectedBrands.includes(brand)) {
-      setSelectedBrands(selectedBrands.filter(b => b !== brand));
+      setSelectedBrands(selectedBrands.filter((b) => b !== brand));
     } else {
       setSelectedBrands([...selectedBrands, brand]);
     }
   };
-  
+
   const toggleFilter = () => {
     setIsFilterOpen(!isFilterOpen);
   };
-  
+
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-secondary-800">
-          {categoryId ? `Каталог: ${categoryId}` : 'Каталог товаров'}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-4">
+          {currentSubCategory
+            ? currentSubCategory.name
+            : currentCategory
+            ? currentCategory.name
+            : "Каталог"}
         </h1>
-        
-        <div className="flex space-x-2">
-          <button
-            onClick={() => setViewMode('grid')}
-            className={`p-2 rounded-md ${
-              viewMode === 'grid'
-                ? 'bg-primary-700 text-white'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-            }`}
-          >
-            <Grid size={20} />
-          </button>
-          
-          <button
-            onClick={() => setViewMode('list')}
-            className={`p-2 rounded-md ${
-              viewMode === 'list'
-                ? 'bg-primary-700 text-white'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-            }`}
-          >
-            <List size={20} />
-          </button>
-          
-          <button
-            onClick={toggleFilter}
-            className="p-2 rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 md:hidden"
-          >
-            <Filter size={20} />
-          </button>
-        </div>
-      </div>
-      
-      <div className="flex flex-col md:flex-row gap-6">
-        {/* Filters - desktop */}
-        <div className={`w-full md:w-64 bg-white rounded-lg shadow p-4 ${isFilterOpen ? 'block' : 'hidden md:block'}`}>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="font-bold text-secondary-800">Фильтры</h2>
-            <button
-              onClick={toggleFilter}
-              className="p-1 text-gray-500 hover:text-gray-700 md:hidden"
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="Поиск по каталогу..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+          />
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+            <svg
+              className="h-5 w-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              <X size={20} />
-            </button>
-          </div>
-          
-          {/* Price range */}
-          <div className="mb-6">
-            <h3 className="font-medium text-secondary-700 mb-2">Цена, ₽</h3>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                value={priceRange.min}
-                onChange={(e) => setPriceRange({...priceRange, min: parseInt(e.target.value) || 0})}
-                className="w-full p-2 border rounded-md"
-                placeholder="От"
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
-              <input
-                type="number"
-                value={priceRange.max}
-                onChange={(e) => setPriceRange({...priceRange, max: parseInt(e.target.value) || 0})}
-                className="w-full p-2 border rounded-md"
-                placeholder="До"
-              />
-            </div>
+            </svg>
           </div>
-          
-          {/* Brands */}
-          <div className="mb-6">
-            <h3 className="font-medium text-secondary-700 mb-2">Бренд</h3>
-            <div className="space-y-2 max-h-60 overflow-y-auto">
-              {uniqueBrands.map((brand) => (
-                <label key={brand} className="flex items-center space-x-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={selectedBrands.includes(brand)}
-                    onChange={() => handleBrandChange(brand)}
-                    className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                  />
-                  <span>{brand}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-          
-          {/* In stock filter */}
-          <div className="mb-6">
-            <label className="flex items-center space-x-2 text-sm">
-              <input
-                type="checkbox"
-                className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-              />
-              <span>Только в наличии</span>
-            </label>
-          </div>
-          
-          <button className="w-full py-2 bg-primary-700 text-white rounded-md hover:bg-primary-800">
-            Применить
-          </button>
-        </div>
-        
-        {/* Products grid/list */}
-        <div className="flex-1">
-          <div className="bg-white rounded-lg shadow p-4 mb-6">
-            <div className="flex justify-between items-center">
-              <div>
-                <span className="text-sm text-gray-500">Показано: {sortedProducts.length} товаров</span>
-              </div>
-              
-              <div className="flex items-center">
-                <label className="text-sm text-gray-700 mr-2">Сортировать:</label>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="p-1 border rounded-md text-sm"
-                >
-                  <option value="popularity">По популярности</option>
-                  <option value="price-asc">Сначала дешевые</option>
-                  <option value="price-desc">Сначала дорогие</option>
-                  <option value="newest">Сначала новые</option>
-                </select>
-              </div>
-            </div>
-          </div>
-          
-          {sortedProducts.length === 0 ? (
-            <div className="bg-white rounded-lg shadow p-8 text-center">
-              <p className="text-lg text-gray-600">Нет товаров, соответствующих выбранным фильтрам</p>
-              <button
-                onClick={() => {
-                  setSelectedBrands([]);
-                  setPriceRange({min: 0, max: 50000});
-                }}
-                className="mt-4 inline-flex items-center text-primary-700 hover:text-primary-800"
-              >
-                <SlidersHorizontal size={16} className="mr-1" />
-                Сбросить фильтры
-              </button>
-            </div>
-          ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {sortedProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {sortedProducts.map((product) => (
-                <ProductListItem key={product.id} product={product} />
-              ))}
-            </div>
-          )}
         </div>
       </div>
+
+      {currentCategory && !currentSubCategory && (
+        <div className="mb-8">
+          <Link
+            to="/catalog"
+            className="text-blue-600 hover:text-blue-800 flex items-center"
+          >
+            <svg
+              className="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+            Назад к категориям
+          </Link>
+        </div>
+      )}
+
+      {currentSubCategory && (
+        <div className="mb-8">
+          <Link
+            to={`/catalog/${currentCategory?.id}`}
+            className="text-blue-600 hover:text-blue-800 flex items-center"
+          >
+            <svg
+              className="w-5 h-5 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+            Назад к подкатегориям
+          </Link>
+        </div>
+      )}
+
+      {currentSubCategory ? (
+        <div className="flex flex-col md:flex-row gap-6">
+          <div className="w-full md:w-64 bg-white rounded-lg shadow p-4">
+            <h2 className="font-semibold text-lg mb-4">Фильтры</h2>
+
+            <div className="mb-6">
+              <h3 className="font-medium text-gray-700 mb-2">Цена, ₽</h3>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  value={priceRange.min}
+                  onChange={(e) =>
+                    setPriceRange({
+                      ...priceRange,
+                      min: Number(e.target.value),
+                    })
+                  }
+                  className="w-full p-2 border rounded-md"
+                  placeholder="От"
+                />
+                <input
+                  type="number"
+                  value={priceRange.max}
+                  onChange={(e) =>
+                    setPriceRange({
+                      ...priceRange,
+                      max: Number(e.target.value),
+                    })
+                  }
+                  className="w-full p-2 border rounded-md"
+                  placeholder="До"
+                />
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <h3 className="font-medium text-gray-700 mb-2">Бренд</h3>
+              <div className="space-y-2">
+                {uniqueBrands.map((brand) => (
+                  <label key={brand} className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedBrands.includes(brand)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedBrands([...selectedBrands, brand]);
+                        } else {
+                          setSelectedBrands(
+                            selectedBrands.filter((b) => b !== brand)
+                          );
+                        }
+                      }}
+                      className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-600">{brand}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-1">
+            <ProductGrid products={filteredProducts} />
+          </div>
+        </div>
+      ) : currentCategory ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredSubCategories?.map((subCategory) => (
+            <div
+              key={subCategory.id}
+              className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300"
+            >
+              <img
+                src={subCategory.image}
+                alt={subCategory.name}
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6">
+                <h2 className="text-xl font-semibold mb-2">
+                  {subCategory.name}
+                </h2>
+                <p className="text-gray-600 mb-4">{subCategory.description}</p>
+                <Link
+                  to={`/catalog/${currentCategory.id}/${subCategory.id}`}
+                  className="inline-block bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  Перейти
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredCategories.map((category) => (
+            <div
+              key={category.id}
+              className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300"
+            >
+              <img
+                src={category.image}
+                alt={category.name}
+                className="w-full h-48 object-cover"
+              />
+              <div className="p-6">
+                <h2 className="text-xl font-semibold mb-2">{category.name}</h2>
+                <p className="text-gray-600 mb-4">{category.description}</p>
+                <Link
+                  to={`/catalog/${category.id}`}
+                  className="inline-block bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                >
+                  Перейти
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -220,13 +305,13 @@ const ProductCard: React.FC<{ product: ProductType }> = ({ product }) => {
     <div className="product-card">
       <div className="relative">
         <a href={`/product/${product.id}`}>
-          <img 
-            src={product.image} 
+          <img
+            src={product.image}
             alt={product.title}
             className="w-full h-48 object-cover object-center"
           />
         </a>
-        
+
         {/* Badges */}
         <div className="absolute top-2 left-2 flex flex-col gap-1">
           {product.isHit && (
@@ -246,28 +331,28 @@ const ProductCard: React.FC<{ product: ProductType }> = ({ product }) => {
           )}
         </div>
       </div>
-      
+
       <div className="p-4">
         <div className="text-xs text-gray-500 mb-1">Арт: {product.article}</div>
-        
+
         <a href={`/product/${product.id}`} className="block mb-2">
           <h3 className="text-secondary-800 font-medium hover:text-primary-700 line-clamp-2">
             {product.title}
           </h3>
         </a>
-        
+
         <div className="flex items-baseline mb-2">
           <span className="text-xl font-bold text-secondary-800">
             {product.price?.toLocaleString()} ₽
           </span>
-          
+
           {product.oldPrice && (
             <span className="ml-2 text-sm text-gray-500 line-through">
               {product.oldPrice.toLocaleString()} ₽
             </span>
           )}
         </div>
-        
+
         <div className="flex items-center justify-between">
           <div className="text-sm">
             {product.inStock ? (
@@ -276,12 +361,12 @@ const ProductCard: React.FC<{ product: ProductType }> = ({ product }) => {
               <span className="text-gray-500">Под заказ</span>
             )}
           </div>
-          
+
           <button
             className={`px-3 py-1 rounded-md ${
               product.inStock
-                ? 'bg-primary-700 text-white hover:bg-primary-800'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                ? "bg-primary-700 text-white hover:bg-primary-800"
+                : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
           >
             В корзину
@@ -298,30 +383,32 @@ const ProductListItem: React.FC<{ product: ProductType }> = ({ product }) => {
     <div className="product-card flex">
       <div className="w-32 sm:w-48">
         <a href={`/product/${product.id}`}>
-          <img 
-            src={product.image} 
+          <img
+            src={product.image}
             alt={product.title}
             className="w-full h-32 object-cover object-center"
           />
         </a>
       </div>
-      
+
       <div className="flex-1 p-4">
         <div className="text-xs text-gray-500 mb-1">Арт: {product.article}</div>
-        
+
         <a href={`/product/${product.id}`} className="block mb-2">
           <h3 className="text-secondary-800 font-medium hover:text-primary-700">
             {product.title}
           </h3>
         </a>
-        
+
         <div className="text-sm text-gray-600 mb-2 line-clamp-2">
-          {product.description || 'Описание товара отсутствует.'}
+          {product.description || "Описание товара отсутствует."}
         </div>
-        
+
         <div className="flex items-center text-sm mb-2">
-          <span className={product.inStock ? 'text-green-600' : 'text-gray-500'}>
-            {product.inStock ? 'В наличии' : 'Под заказ'}
+          <span
+            className={product.inStock ? "text-green-600" : "text-gray-500"}
+          >
+            {product.inStock ? "В наличии" : "Под заказ"}
           </span>
           {product.brand && (
             <>
@@ -331,14 +418,14 @@ const ProductListItem: React.FC<{ product: ProductType }> = ({ product }) => {
           )}
         </div>
       </div>
-      
+
       <div className="w-24 sm:w-36 p-4 flex flex-col justify-between border-l">
         <div>
           <div className="flex flex-col items-end">
             <span className="text-xl font-bold text-secondary-800">
               {product.price?.toLocaleString()} ₽
             </span>
-            
+
             {product.oldPrice && (
               <span className="text-sm text-gray-500 line-through">
                 {product.oldPrice.toLocaleString()} ₽
@@ -346,18 +433,18 @@ const ProductListItem: React.FC<{ product: ProductType }> = ({ product }) => {
             )}
           </div>
         </div>
-        
+
         <div className="flex flex-col gap-2">
           <button
             className={`px-3 py-1 rounded-md ${
               product.inStock
-                ? 'bg-primary-700 text-white hover:bg-primary-800'
-                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                ? "bg-primary-700 text-white hover:bg-primary-800"
+                : "bg-gray-300 text-gray-500 cursor-not-allowed"
             }`}
           >
             В корзину
           </button>
-          
+
           <button className="px-3 py-1 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">
             В избранное
           </button>

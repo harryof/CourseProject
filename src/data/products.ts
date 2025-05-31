@@ -1,184 +1,588 @@
-import { ProductType } from '../types/product';
+import { ProductType } from "../types/product";
 
-export const products: ProductType[] = [
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  image: string;
+  brand: string;
+  inStock: boolean;
+  categoryId: string;
+  subCategoryId: string;
+}
+
+export const products: Product[] = [
+  // Запчасти - Двигатель
   {
-    id: 1,
-    title: 'Моторное масло Shell Helix Ultra 5W-40, 4 л, синтетическое',
-    price: 3450,
-    oldPrice: 3900,
-    image: 'https://images.pexels.com/photos/162553/oil-cosmetics-relaxation-tub-162553.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'oils',
-    brand: 'Shell',
-    article: 'SH-5W40-4L',
+    id: "piston-kit-bmw-m54",
+    name: "Поршневой комплект BMW M54",
+    description: "Комплект поршней с кольцами и пальцами для двигателя BMW M54",
+    price: 45000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
     inStock: true,
-    rating: 4.8,
-    isHit: true,
-    isNew: false,
-    isRecommended: true
+    categoryId: "spare-parts",
+    subCategoryId: "engine-parts",
   },
   {
-    id: 2,
-    title: 'Тормозные колодки Brembo для Toyota Camry',
-    price: 2800,
-    oldPrice: null,
-    image: 'https://images.pexels.com/photos/12812200/pexels-photo-12812200.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'spare-parts',
-    brand: 'Brembo',
-    article: 'BR-CAM-001',
+    id: "valve-kit-mercedes-m271",
+    name: "Комплект клапанов Mercedes M271",
+    description:
+      "Комплект впускных и выпускных клапанов для двигателя Mercedes M271",
+    price: 35000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
     inStock: true,
-    rating: 4.6,
-    isHit: true,
-    isNew: true,
-    isRecommended: false
+    categoryId: "spare-parts",
+    subCategoryId: "engine-parts",
   },
   {
-    id: 3,
-    title: 'Аккумулятор BOSCH S4 60Ah',
-    price: 7500,
-    oldPrice: 8200,
-    image: 'https://images.pexels.com/photos/163999/pexels-photo-163999.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'batteries',
-    brand: 'BOSCH',
-    article: 'BO-S4-60',
+    id: "timing-chain-audi-2.0t",
+    name: "Цепь ГРМ Audi 2.0 TFSI",
+    description:
+      "Комплект цепи ГРМ с натяжителем и успокоителем для Audi 2.0 TFSI",
+    price: 28000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
     inStock: true,
-    rating: 4.7,
-    isHit: false,
-    isNew: true,
-    isRecommended: true
+    categoryId: "spare-parts",
+    subCategoryId: "engine-parts",
   },
+
+  // Запчасти - Коробка передач
   {
-    id: 4,
-    title: 'Набор инструментов SATA 150 предметов',
-    price: 12300,
-    oldPrice: null,
-    image: 'https://images.pexels.com/photos/1078879/pexels-photo-1078879.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'tools',
-    brand: 'SATA',
-    article: 'SATA-150-KIT',
-    inStock: false,
-    rating: 4.9,
-    isHit: true,
-    isNew: false,
-    isRecommended: true
-  },
-  {
-    id: 5,
-    title: 'Моторное масло Castrol Edge 5W-30, 4 л',
-    price: 3750,
-    oldPrice: null,
-    image: 'https://images.pexels.com/photos/4879007/pexels-photo-4879007.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'oils',
-    brand: 'Castrol',
-    article: 'CA-5W30-4L',
+    id: "clutch-kit-audi-a4",
+    name: "Комплект сцепления Audi A4",
+    description: "Комплект сцепления для Audi A4 с двигателем 2.0 TDI",
+    price: 28000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
     inStock: true,
-    rating: 4.5,
-    isHit: false,
-    isNew: false,
-    isRecommended: true
+    categoryId: "spare-parts",
+    subCategoryId: "transmission",
   },
   {
-    id: 6,
-    title: 'Масляный фильтр Bosch для легковых автомобилей',
-    price: 450,
-    oldPrice: 520,
-    image: 'https://images.pexels.com/photos/5232153/pexels-photo-5232153.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'spare-parts',
-    brand: 'BOSCH',
-    article: 'BO-OIL-FIL1',
+    id: "driveshaft-toyota-camry",
+    name: "Карданный вал Toyota Camry",
+    description: "Карданный вал для Toyota Camry 2018-2022",
+    price: 32000,
+    image:
+      "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Toyota",
     inStock: true,
-    rating: 4.3,
-    isHit: false,
-    isNew: true,
-    isRecommended: false
+    categoryId: "spare-parts",
+    subCategoryId: "transmission",
   },
   {
-    id: 7,
-    title: 'Комплект для замены масла в АКПП',
-    price: 3890,
-    oldPrice: 4200,
-    image: 'https://images.pexels.com/photos/4074291/pexels-photo-4074291.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'spare-parts',
-    brand: 'ZF',
-    article: 'ZF-ATF-KIT',
+    id: "gearbox-oil-bmw",
+    name: "Масло для АКПП BMW",
+    description: "Синтетическое масло для автоматической коробки передач BMW",
+    price: 2500,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
     inStock: true,
-    rating: 4.6,
-    isHit: true,
-    isNew: false,
-    isRecommended: true
+    categoryId: "spare-parts",
+    subCategoryId: "transmission",
   },
+
+  // Запчасти - Ходовая часть
   {
-    id: 8,
-    title: 'Автомобильный ароматизатор "Морской бриз"',
-    price: 350,
-    oldPrice: null,
-    image: 'https://images.pexels.com/photos/9571708/pexels-photo-9571708.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'accessories',
-    brand: 'Areon',
-    article: 'AR-SEA-BR',
+    id: "shock-absorbers-bmw-3",
+    name: "Комплект амортизаторов BMW 3 Series",
+    description: "Комплект амортизаторов для BMW 3 Series 2019-2022",
+    price: 42000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
     inStock: true,
-    rating: 4.1,
-    isHit: false,
-    isNew: true,
-    isRecommended: false
+    categoryId: "spare-parts",
+    subCategoryId: "suspension",
   },
   {
-    id: 9,
-    title: 'Перчатки для автомобилиста кожаные',
-    price: 1990,
-    oldPrice: 2300,
-    image: 'https://images.pexels.com/photos/45057/pexels-photo-45057.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'clothing',
-    brand: 'AutoStyle',
-    article: 'AS-GLOVES-L',
+    id: "control-arms-mercedes-c",
+    name: "Рычаги подвески Mercedes C-Class",
+    description: "Комплект рычагов подвески для Mercedes C-Class 2018-2022",
+    price: 38000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
     inStock: true,
-    rating: 4.7,
-    isHit: false,
-    isNew: false,
-    isRecommended: true
+    categoryId: "spare-parts",
+    subCategoryId: "suspension",
   },
   {
-    id: 10,
-    title: 'Антифриз SINTEC G12 красный, 5 кг',
-    price: 920,
-    oldPrice: null,
-    image: 'https://images.pexels.com/photos/35668/auto-car-driving-fog.jpg?auto=compress&cs=tinysrgb&w=800',
-    category: 'oils',
-    brand: 'SINTEC',
-    article: 'ST-G12-5KG',
+    id: "springs-audi-a6",
+    name: "Комплект пружин Audi A6",
+    description: "Комплект пружин подвески для Audi A6 2019-2022",
+    price: 25000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
     inStock: true,
-    rating: 4.5,
-    isHit: true,
-    isNew: false,
-    isRecommended: false
+    categoryId: "spare-parts",
+    subCategoryId: "suspension",
   },
+
+  // Запчасти - Тормоза
   {
-    id: 11,
-    title: 'Автомобильный компрессор с манометром',
-    price: 2490,
-    oldPrice: 2990,
-    image: 'https://images.pexels.com/photos/258244/pexels-photo-258244.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'accessories',
-    brand: 'Airline',
-    article: 'AIR-COMP-12V',
+    id: "brake-pads-audi-a6",
+    name: "Тормозные колодки Audi A6",
+    description: "Комплект тормозных колодок для Audi A6 2019-2022",
+    price: 12000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
     inStock: true,
-    rating: 4.8,
-    isHit: true,
-    isNew: false,
-    isRecommended: true
+    categoryId: "spare-parts",
+    subCategoryId: "brake-system",
   },
   {
-    id: 12,
-    title: 'Коврики автомобильные универсальные',
-    price: 1250,
-    oldPrice: null,
-    image: 'https://images.pexels.com/photos/821606/pexels-photo-821606.jpeg?auto=compress&cs=tinysrgb&w=800',
-    category: 'accessories',
-    brand: 'NovLine',
-    article: 'NL-MAT-UNIV',
-    inStock: false,
-    rating: 4.2,
-    isHit: false,
-    isNew: true,
-    isRecommended: false
-  }
+    id: "brake-discs-toyota-camry",
+    name: "Тормозные диски Toyota Camry",
+    description: "Комплект тормозных дисков для Toyota Camry 2018-2022",
+    price: 15000,
+    image:
+      "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Toyota",
+    inStock: true,
+    categoryId: "spare-parts",
+    subCategoryId: "brake-system",
+  },
+  {
+    id: "brake-fluid-bmw",
+    name: "Тормозная жидкость BMW",
+    description: "Тормозная жидкость DOT4 для BMW",
+    price: 1500,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "spare-parts",
+    subCategoryId: "brake-system",
+  },
+
+  // Тюнинг - Внешний тюнинг
+  {
+    id: "spoiler-bmw-m4",
+    name: "Спойлер BMW M4",
+    description: "Карбоновый спойлер для BMW M4 2020-2022",
+    price: 65000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "body-kits",
+  },
+  {
+    id: "roof-rack-mercedes-glc",
+    name: "Багажник на крышу Mercedes GLC",
+    description:
+      "Аэродинамический багажник на крышу для Mercedes GLC 2019-2022",
+    price: 45000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "body-kits",
+  },
+  {
+    id: "body-kit-audi-rs6",
+    name: "Обвес Audi RS6",
+    description: "Полный комплект обвеса для Audi RS6 Avant",
+    price: 180000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "body-kits",
+  },
+
+  // Тюнинг - Светотехника
+  {
+    id: "led-headlights-audi-a4",
+    name: "LED фары Audi A4",
+    description: "Комплект LED фар для Audi A4 2019-2022",
+    price: 85000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "lighting",
+  },
+  {
+    id: "fog-lights-toyota-camry",
+    name: "Противотуманные фары Toyota Camry",
+    description: "Комплект противотуманных фар для Toyota Camry 2018-2022",
+    price: 25000,
+    image:
+      "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Toyota",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "lighting",
+  },
+  {
+    id: "interior-lighting-bmw",
+    name: "Подсветка салона BMW",
+    description: "Комплект LED подсветки салона для BMW 3/4/5 Series",
+    price: 15000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "lighting",
+  },
+
+  // Тюнинг - Тюнинг двигателя
+  {
+    id: "chip-tuning-bmw-m4",
+    name: "Чип-тюнинг BMW M4",
+    description: "Программное обеспечение для увеличения мощности BMW M4",
+    price: 45000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "engine-tuning",
+  },
+  {
+    id: "exhaust-mercedes-c63",
+    name: "Выпускная система Mercedes C63",
+    description: "Спортивная выпускная система для Mercedes C63 AMG",
+    price: 120000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "engine-tuning",
+  },
+  {
+    id: "turbo-kit-audi-rs3",
+    name: "Турбо-комплект Audi RS3",
+    description: "Комплект для увеличения мощности двигателя Audi RS3",
+    price: 250000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "tuning",
+    subCategoryId: "engine-tuning",
+  },
+
+  // Автохимия - Уход за кузовом
+  {
+    id: "car-wax-bmw",
+    name: "Воск для кузова BMW",
+    description: "Защитный воск для кузова автомобиля",
+    price: 2500,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "auto-chemistry",
+    subCategoryId: "car-care",
+  },
+  {
+    id: "polish-mercedes",
+    name: "Полироль Mercedes",
+    description: "Полироль для удаления царапин и восстановления блеска",
+    price: 1800,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "auto-chemistry",
+    subCategoryId: "car-care",
+  },
+  {
+    id: "shampoo-audi",
+    name: "Шампунь Audi",
+    description: "Профессиональный шампунь для мойки автомобиля",
+    price: 1200,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "auto-chemistry",
+    subCategoryId: "car-care",
+  },
+
+  // Автохимия - Уход за салоном
+  {
+    id: "interior-cleaner-bmw",
+    name: "Очиститель салона BMW",
+    description: "Средство для очистки пластиковых и кожаных поверхностей",
+    price: 1500,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "auto-chemistry",
+    subCategoryId: "interior-care",
+  },
+  {
+    id: "air-freshener-mercedes",
+    name: "Освежитель воздуха Mercedes",
+    description: "Ароматизатор салона с запахом новой машины",
+    price: 800,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "auto-chemistry",
+    subCategoryId: "interior-care",
+  },
+  {
+    id: "leather-care-audi",
+    name: "Средство для кожи Audi",
+    description: "Средство для ухода за кожаным салоном",
+    price: 2000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "auto-chemistry",
+    subCategoryId: "interior-care",
+  },
+
+  // Аккумуляторы - Свинцовые
+  {
+    id: "battery-bmw-60ah",
+    name: "Аккумулятор BMW 60Ah",
+    description: "Свинцовый аккумулятор 60Ah для BMW",
+    price: 12000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "batteries",
+    subCategoryId: "lead-acid",
+  },
+  {
+    id: "battery-mercedes-70ah",
+    name: "Аккумулятор Mercedes 70Ah",
+    description: "Свинцовый аккумулятор 70Ah для Mercedes",
+    price: 15000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "batteries",
+    subCategoryId: "lead-acid",
+  },
+  {
+    id: "battery-audi-80ah",
+    name: "Аккумулятор Audi 80Ah",
+    description: "Свинцовый аккумулятор 80Ah для Audi",
+    price: 18000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "batteries",
+    subCategoryId: "lead-acid",
+  },
+
+  // Аксессуары - Аксессуары для салона
+  {
+    id: "car-mats-bmw",
+    name: "Коврики BMW",
+    description: "Комплект ковриков в салон BMW",
+    price: 5000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "accessories",
+    subCategoryId: "interior",
+  },
+  {
+    id: "seat-covers-mercedes",
+    name: "Чехлы на сиденья Mercedes",
+    description: "Комплект чехлов на сиденья Mercedes",
+    price: 8000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "accessories",
+    subCategoryId: "interior",
+  },
+  {
+    id: "organizer-audi",
+    name: "Органайзер Audi",
+    description: "Органайзер для багажника Audi",
+    price: 3500,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "accessories",
+    subCategoryId: "interior",
+  },
+
+  // Инструменты - Ручной инструмент
+  {
+    id: "tool-kit-bmw",
+    name: "Набор инструментов BMW",
+    description: "Профессиональный набор инструментов BMW",
+    price: 25000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "tools",
+    subCategoryId: "hand-tools",
+  },
+  {
+    id: "wrench-set-mercedes",
+    name: "Набор ключей Mercedes",
+    description: "Комплект гаечных ключей Mercedes",
+    price: 15000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "tools",
+    subCategoryId: "hand-tools",
+  },
+  {
+    id: "screwdriver-set-audi",
+    name: "Набор отверток Audi",
+    description: "Профессиональный набор отверток Audi",
+    price: 8000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "tools",
+    subCategoryId: "hand-tools",
+  },
+
+  // Колёсный крепеж - Автомобильные диски
+  {
+    id: "wheels-bmw-19",
+    name: 'Диски BMW 19"',
+    description: 'Комплект легкосплавных дисков 19" для BMW',
+    price: 120000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "wheels",
+    subCategoryId: "wheels",
+  },
+  {
+    id: "wheels-mercedes-20",
+    name: 'Диски Mercedes 20"',
+    description: 'Комплект легкосплавных дисков 20" для Mercedes',
+    price: 150000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "wheels",
+    subCategoryId: "wheels",
+  },
+  {
+    id: "wheels-audi-21",
+    name: 'Диски Audi 21"',
+    description: 'Комплект легкосплавных дисков 21" для Audi',
+    price: 180000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "wheels",
+    subCategoryId: "wheels",
+  },
+
+  // Одежда - Одежда с логотипами
+  {
+    id: "tshirt-bmw-m",
+    name: "Футболка BMW M",
+    description: "Футболка с логотипом BMW M",
+    price: 3000,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "clothing",
+    subCategoryId: "clothes",
+  },
+  {
+    id: "hoodie-mercedes-amg",
+    name: "Толстовка Mercedes-AMG",
+    description: "Толстовка с логотипом Mercedes-AMG",
+    price: 5000,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "clothing",
+    subCategoryId: "clothes",
+  },
+  {
+    id: "jacket-audi-rs",
+    name: "Куртка Audi RS",
+    description: "Куртка с логотипом Audi RS",
+    price: 12000,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "clothing",
+    subCategoryId: "clothes",
+  },
+
+  // Масла - Моторные масла
+  {
+    id: "oil-bmw-5w30",
+    name: "Масло BMW 5W-30",
+    description: "Синтетическое моторное масло 5W-30 для BMW",
+    price: 1200,
+    image:
+      "https://images.unsplash.com/photo-1581094794329-c8112c4e5190?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "BMW",
+    inStock: true,
+    categoryId: "oil",
+    subCategoryId: "engine-oil",
+  },
+  {
+    id: "oil-mercedes-0w40",
+    name: "Масло Mercedes 0W-40",
+    description: "Синтетическое моторное масло 0W-40 для Mercedes",
+    price: 1500,
+    image:
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Mercedes",
+    inStock: true,
+    categoryId: "oil",
+    subCategoryId: "engine-oil",
+  },
+  {
+    id: "oil-audi-5w40",
+    name: "Масло Audi 5W-40",
+    description: "Синтетическое моторное масло 5W-40 для Audi",
+    price: 1300,
+    image:
+      "https://images.unsplash.com/photo-1555215695-300b0ca6ba4d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80",
+    brand: "Audi",
+    inStock: true,
+    categoryId: "oil",
+    subCategoryId: "engine-oil",
+  },
 ];
